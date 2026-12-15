@@ -3,7 +3,7 @@ import { Button, Form, Input, Spin, message } from 'antd'
 import './index.css'
 import { 获取数据 } from './tools'
 
-const 支持导入心法列表 = ['凌海诀']
+const 支持导入心法列表 = ['凌海诀_悟']
 
 function 奇穴导入() {
   const [结果数据, 更新结果数据] = useState<any>()

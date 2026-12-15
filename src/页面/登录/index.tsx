@@ -8,6 +8,7 @@ import styles from './index.module.less'
 import PixelHover from './PixelHover'
 import type { PixelHoverHandle } from './PixelHover'
 import 心法数据 from '@/数据/静态数据/心法数据.json'
+import { 是展示心法 } from '@/数据/静态数据/展示心法白名单'
 import { 读取收藏门派, 写入收藏门派 } from '@/工具函数/收藏心法'
 import { 简写转心法名 } from '@/心法模块/模块工具/获取心法数据'
 
@@ -48,7 +49,9 @@ const App: React.FC = () => {
   }, [])
 
   // 心法图标列表：仅展示非暂时下架心法
-  const 所有心法 = Object.values(心法数据).filter((心法: any) => !心法?.暂时下架)
+  const 所有心法 = Object.values(心法数据).filter(
+    (心法: any) => !心法?.暂时下架 && 是展示心法(心法?.名称),
+  )
   const 收藏列表 = 收藏门派
     .map((简写) => 所有心法.find((心法: any) => 心法?.简写 === 简写))
     .filter(Boolean)

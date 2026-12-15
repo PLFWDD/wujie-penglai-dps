@@ -1,7 +1,7 @@
 import React, { useEffect } from 'react'
 import use移动端 from '@/hooks/use移动端'
 import { useAppDispatch, useAppSelector } from '@/hooks'
-import { App, Divider, Popover, Select, Tooltip } from 'antd'
+import { App, Divider, Popover, Select, Tooltip, message } from 'antd'
 import { 更新角色数据 } from '@/store/data'
 import classnames from 'classnames'
 import useCycle from '@/hooks/use-cycle'
@@ -34,7 +34,8 @@ function 循环选择(props) {
       const 默认名称 = 全部循环[0]?.名称 || ''
       if (默认名称 !== 当前计算循环名称) 切换循环(默认名称)
     }
-  }, [当前计算循环名称, 自定义循环列表, 全部循环[0]?.名称])
+    // 换武器（橙武 ↔ 紫武）会改变可用循环列表，需要重新校验当前循环
+  }, [当前计算循环名称, 自定义循环列表, 全部循环[0]?.名称, 装备信息?.装备增益?.大橙武特效])
 
   const 切换循环前校验 = (val) => {
     const 目标循环数据 = 全部循环?.find((item) => item?.名称 === val)
@@ -57,6 +58,11 @@ function 循环选择(props) {
           当前武器标记 = '紫武'
       }
       if (['橙武', '特效']?.includes(目标循环标记) && 当前武器标记 !== 目标循环标记) {
+        // 橙武专用循环在非橙武配装下直接拒绝计算（不提供“仍然切换”的选项）
+        if (目标循环标记 === '橙武') {
+          message.warning('当前武器不是大橙武，无法计算橙武专用循环。请更换大橙武或改选紫武循环。')
+          return
+        }
         modal.confirm({
           title: '选择循环和当前装备不匹配',
           content: (

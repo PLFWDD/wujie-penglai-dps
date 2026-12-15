@@ -7,6 +7,7 @@ import { 章节适用, 检索说明 } from './检索'
 import type { 说明定位, 说明正文 } from './类型'
 import 正文 from './正文'
 import 简写映射 from '@/心法模块/简写映射.json'
+import { 是展示心法 } from '@/数据/静态数据/展示心法白名单'
 import styles from './index.module.less'
 
 interface 说明参数 {
@@ -120,7 +121,9 @@ function 说明阅读({ 定位, on定位 }: 说明参数) {
           value={定位.心法 || ''}
           options={[
             { label: '公共说明（全部心法）', value: '' },
-            ...Object.values(简写映射).map((心法) => ({ label: 心法, value: 心法 })),
+            ...Object.values(简写映射)
+              .filter(是展示心法)
+              .map((心法) => ({ label: 心法, value: 心法 })),
           ]}
           onChange={(心法) => on定位({ ...定位, 心法: 心法 || undefined })}
         />

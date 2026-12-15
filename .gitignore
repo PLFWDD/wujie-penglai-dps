@@ -65,3 +65,16 @@ tsconfig.tsbuildinfo
 /report.html
 /node/report-diff.cjs
 /report-diff.html
+
+# === 本地构建残留 / 多人协作用 ===
+/build_stale_*
+/build_backup_*
+/build_t[0-9]*/
+/.build-profile-*
+/output/
+/_proj2/
+/无界蓬莱*.zip
+
+# 本地离线启动脚本
+/打开计算器.html
+/启动计算器（含JCL）.bat

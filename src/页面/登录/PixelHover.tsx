@@ -57,58 +57,9 @@ interface 心法选项 {
 // 图片 key ↔ 心法计算器地址映射：
 //   - 值为字符串：点击后直接跳转（心法简写或外部地址）
 //   - 值为 { options }：点击后弹窗选择（唐门/纯阳双心法）
+// 离线定制版：只保留无界蓬莱（凌海诀·悟）的立绘跳转
 const 图片心法映射: Record<string, 跳转目标 | { options: 心法选项[] }> = {
-  txj: 'txj', // 太玄经（衍天）
-  gfj: 'gfj', // 孤锋诀（刀宗）
-  bxj: 'bxj', // 冰心诀（七秀）
-  yjj: 'yjj', // 易筋经（少林）
-  dj: 'dj', // 毒经（五毒）
-  tc: 'axzy', // 天策 → 傲血战意
-  cj: 'https://www.jx3box.com/bps/107703', // 藏剑 → 问水诀
-  gb: 'xcj', // 丐帮 → 笑尘诀
-  mj: 'fysj', // 明教 → 焚影圣诀
-  pl: 'lhj', // 蓬莱 → 凌海诀
-  lx: 'http://www.j3lxg.cn/compute/dy', // 凌雪 → 隐龙诀
-  bd: 'baj', // 霸刀 → 北傲诀
-  hj: 'hjy', // 万花 → 花间游
-  cangyun: {
-    // 苍云双心法
-    options: [
-      { 名称: '分山劲', 图标: 'https://img.jx3box.com/image/xf/10390.png', 目标: 'fsj' },
-      { 名称: '分山劲·悟', 图标: 'https://icon.jx3box.com/icon/101024.png', 目标: 'w_fsj' },
-    ],
-  },
-  yz: {
-    options: [
-      { 名称: '无方', 图标: 'https://img.jx3box.com/image/xf/10627.png', 目标: 'wf' },
-      { 名称: '无方·悟', 图标: 'https://icon.jx3box.com/icon/101355.png', 目标: 'w_wf' },
-    ],
-  },
-  wl: 'shxj', // 万灵 → 山海心诀
-  ds: 'ztg', // 段氏 → 周天功
-  cg: 'http://47.107.131.170:8000/dps?xf=mw', // 长歌 → 莫问（未接入，填入外部地址）
-  tm: {
-    // 唐门双心法
-    options: [
-      {
-        名称: '惊羽诀',
-        图标: 'https://icon.jx3box.com/icon/3165.png',
-        目标: 'https://www.jx3box.com/bps/49353',
-      }, // 未接入，填入外部地址
-      { 名称: '天罗诡道', 图标: 'https://img.jx3box.com/image/xf/10225.png', 目标: 'tlgd' },
-    ],
-  },
-  cy: {
-    // 纯阳双心法
-    options: [
-      { 名称: '紫霞功', 图标: 'https://img.jx3box.com/image/xf/10014.png', 目标: 'zxg' },
-      {
-        名称: '太虚剑意',
-        图标: 'https://icon.jx3box.com/icon/619.png',
-        目标: 'https://www.txjydps.online/',
-      }, // 未接入，填入外部地址
-    ],
-  },
+  pl: 'w_lhj', // 蓬莱 → 凌海诀·悟（无界）
 }
 
 // 人物列表：left/top/width/height 均相对于「设计坐标系」（DESIGN_WIDTH x DESIGN_HEIGHT），
@@ -136,7 +87,7 @@ const CHARACTERS: CharacterConfig[] = [
   { key: 'wl', url: wl, left: 1650, top: 486, width: 269, height: 376, zIndex: 1 },
   { key: 'yz', url: yz, left: 1310, top: 760, width: 296, height: 344, zIndex: 2 },
   // 后续新增人物，直接复制上面对象改参数即可
-]
+].filter((char) => char.key === 'pl')
 
 // 切出遮罩微调：进入 logo 轮廓时，单个立绘的显示位置与缩放。
 //   x / y 为 object-position 百分比（0% 左/上，50% 居中，100% 右/下）

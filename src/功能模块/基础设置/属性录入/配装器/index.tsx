@@ -663,6 +663,15 @@ function 配装器(props: ModalProps) {
                       工具 <DownOutlined />
                     </Button>
                   </Dropdown>
+                  <Button
+                    id='Guide_角色导入'
+                    onClick={() => {
+                      数据埋点('打开配装导入弹窗')
+                      设置导入弹窗(true)
+                    }}
+                  >
+                    导入角色装备
+                  </Button>
                   <Button id='Guide_7' type='primary' onClick={() => onOk()}>
                     保存角色
                   </Button>

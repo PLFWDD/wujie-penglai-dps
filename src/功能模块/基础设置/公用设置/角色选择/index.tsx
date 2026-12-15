@@ -4,6 +4,7 @@ import { PlusOutlined, RightOutlined, UserOutlined } from '@ant-design/icons'
 import { useNavigate } from 'react-router-dom'
 import { useAppDispatch, useAppSelector } from '@/hooks'
 import 心法数据 from '@/数据/静态数据/心法数据.json'
+import { 是展示心法 } from '@/数据/静态数据/展示心法白名单'
 import 简写映射 from '@/心法模块/简写映射.json'
 import ServerCascader from '@/组件/ServerCascader'
 import { 加载角色, 加载当前角色 } from '@/store/data'
@@ -322,7 +323,9 @@ function 角色选择() {
             <Form.Item label='心法' name='心法' rules={[{ required: true, message: '请选择心法' }]}>
               <Select
                 placeholder='选择心法'
-                options={Object.keys(心法数据).map((名称) => ({ value: 名称, label: 名称 }))}
+                options={Object.keys(心法数据)
+                  .filter(是展示心法)
+                  .map((名称) => ({ value: 名称, label: 名称 }))}
               />
             </Form.Item>
           ) : null}

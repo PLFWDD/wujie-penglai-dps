@@ -22,6 +22,7 @@ import {
 } from './工具函数'
 import { 背景图选择一致, 校准背景图选择 } from './校准背景图选择'
 import styles from './index.module.less'
+import { 是展示心法 } from '@/数据/静态数据/展示心法白名单'
 
 function 背景图缩略图(props) {
   const { url } = props
@@ -40,7 +41,7 @@ function 背景图设置(props) {
   const { 名称: 当前使用心法, 系统配置 = {} as any } = 获取当前数据()
   const 当前内置背景图 = 系统配置?.背景图 || []
 
-  const 全部心法列表 = 获取全部心法列表()
+  const 全部心法列表 = 获取全部心法列表().filter(是展示心法)
 
   const [当前配置心法, 设置当前配置心法] = useState<string>(当前使用心法)
   const [内置背景图, 设置内置背景图] = useState<string[]>(当前内置背景图)

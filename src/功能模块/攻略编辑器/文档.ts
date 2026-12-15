@@ -1,10 +1,11 @@
 import 简写映射 from '@/心法模块/简写映射.json'
+import { 是展示心法 } from '@/数据/静态数据/展示心法白名单'
 import { 是对象, 生成id } from '@/工具函数/本地存储'
 import { 组件目录, 节点, 新建块 } from './组件定义'
 import { 清洗富文本, 安全地址 } from './富文本转换'
 import type { 攻略文档, 内容块, 内容节点 } from './类型'
 
-export const 心法列表 = [...new Set(Object.values(简写映射))]
+export const 心法列表 = [...new Set(Object.values(简写映射))].filter(是展示心法)
 export const 新建文档 = (心法 = '凌海诀'): 攻略文档 => ({
   版本: 1,
   心法,

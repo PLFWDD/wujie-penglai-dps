@@ -2,7 +2,7 @@ import { 通用循环模拟技能基础数据 } from '../通用技能定义'
 import 有CD技能通用类 from '../通用类/有CD技能通用类'
 
 class 特效腰椎 extends 有CD技能通用类 {
-  static 技能数据 = 通用循环模拟技能基础数据?.find((item) => item.技能名称 === '特效')
+  static 技能数据 = 通用循环模拟技能基础数据?.find((item) => item.技能名称 === '特效腰坠')
 
   constructor(模拟循环) {
     super(模拟循环)

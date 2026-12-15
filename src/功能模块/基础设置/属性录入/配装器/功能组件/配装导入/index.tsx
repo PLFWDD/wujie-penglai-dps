@@ -17,7 +17,8 @@ function 配装方案导入({
   onClose: () => void
   onOk: (装备: any) => void
 }) {
-  const [active, setActive] = useState('my')
+  // 无界端只有「游戏内导出的配装代码」这一条路，默认直接停在配装器导入页签
+  const [active, setActive] = useState('jx3dps')
 
   const beforeClose = () => {
     onClose()
@@ -29,10 +30,10 @@ function 配装方案导入({
   }
 
   const items = [
+    { label: '配装代码导入', key: 'jx3dps' },
     { label: '插件导入', key: 'my' },
     { label: '魔盒导入', key: 'jx3box' },
     { label: 'JCL导入', key: 'jcl' },
-    { label: '配装器导入', key: 'jx3dps' },
     { label: 'Generator', key: 'Generator' },
   ]
 

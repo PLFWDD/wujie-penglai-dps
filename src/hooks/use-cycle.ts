@@ -5,6 +5,7 @@ import { 循环数据, 循环详情 } from '@/@types/循环'
 import { 装备信息数据类型 } from '@/@types/装备'
 import { useAppSelector } from '@/hooks'
 import { 获取加速等级, 计算增益数据中加速值 } from '@/工具函数/data'
+import { 筛选可用循环 } from '@/工具函数/循环武器限制'
 import 获取当前数据 from '@/数据/数据工具/获取当前数据'
 
 interface UseCycleProps {
@@ -53,7 +54,12 @@ function useCycle(props?: UseCycleProps): 获取计算循环结果 {
   const 最终加速值 = 人物属性加速值 + 增益加速值
   const 加速等级 = 获取加速等级(最终加速值)
 
-  const 全部循环 = [...(计算循环 || []), ...(计算数据?.自定义循环列表 || [])]
+  // 紫武配装下剔除橙武专用循环：既不展示，也不会被秒伤计算选中
+  // 注意：store 初始化阶段传入的装备信息为空，此时不做过滤，避免默认循环只能落到紫武
+  const 原始循环 = [...(计算循环 || []), ...(计算数据?.自定义循环列表 || [])]
+  const 全部循环 = 计算数据?.装备信息?.装备列表?.length
+    ? 筛选可用循环(原始循环, 计算数据.装备信息)
+    : 原始循环
 
   // 先匹配符合名称的循环
   const 匹配名字的循环 =

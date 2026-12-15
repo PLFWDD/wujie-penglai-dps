@@ -5,6 +5,7 @@ import { Modal, ModalProps, Radio } from 'antd'
 import { use心法数据 } from '@/心法模块/心法上下文'
 import 黑名单邀请码 from '@/数据/静态数据/邀请码/黑名单.json'
 import 心法数据 from '@/数据/静态数据/心法数据.json'
+import { 是展示心法 } from '@/数据/静态数据/展示心法白名单'
 import { 数据埋点 } from '@/工具函数/tools/log'
 import { jwtDecode } from 'jwt-decode'
 
@@ -67,7 +68,7 @@ const 心法切换弹窗: React.FC<ModalProps> = (props) => {
     } catch {
       // 忽略错误
     }
-    更新所有心法数据(可看到心法.reduce((c, i) => ({ ...c, [i]: res[i] }), {}))
+    更新所有心法数据(可看到心法.filter(是展示心法).reduce((c, i) => ({ ...c, [i]: res[i] }), {}))
   }
 
   const 切换至对应心法 = (目标心法) => {
@@ -96,18 +97,7 @@ const 心法切换弹窗: React.FC<ModalProps> = (props) => {
         <div className='school-switch-wrap'>
           <h1 className='school-switch-title'>心法切换</h1>
           <div className='school-switch-tabs'>
-            <Radio.Group
-              value={当前平台}
-              onChange={(e) => 设置当前平台(e?.target?.value)}
-              buttonStyle='solid'
-            >
-              <Radio.Button value={'旗舰'} key={'旗舰'}>
-                旗舰
-              </Radio.Button>
-              <Radio.Button value={'无界'} key={'无界'}>
-                无界
-              </Radio.Button>
-            </Radio.Group>
+            <span className='school-switch-platform'>无界</span>
           </div>
         </div>
       }

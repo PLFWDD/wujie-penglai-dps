@@ -31,7 +31,7 @@ import {
   normalizeJclData,
 } from './jclService'
 
-const 支持导入心法列表 = Object.keys(心法枚举)
+const 支持导入心法列表 = ['凌海诀_悟']
 
 function JCL战斗记录解析() {
   const [结果数据, 更新结果数据] = useState<循环详情>()
@@ -355,7 +355,12 @@ function JCL战斗记录解析() {
               placeholder={'请选择解析心法'}
             />
           </Form.Item>
-          <Form.Item className={'tools-jcl-form-item'} name='战斗时间' label='战斗时间（MY战斗时间+1s）' required>
+          <Form.Item
+            className={'tools-jcl-form-item'}
+            name='战斗时间'
+            label='战斗时间（MY战斗时间+1s）'
+            required
+          >
             <Input style={{ width: '100%' }} />
           </Form.Item>
           <Form.Item className={'tools-jcl-form-item'} name='截断伤害ID' label='截断伤害ID'>

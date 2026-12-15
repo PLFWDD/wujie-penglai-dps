@@ -77,11 +77,14 @@ function 配装器导入({ onOk }) {
       <Alert
         type='info'
         style={{ marginBottom: 12 }}
-        message={'请粘贴由{在线配装器-配装导出功能}生成的代码，然后点击解析按钮'}
+        message={
+          '把游戏内「装备导出」得到的代码整段粘贴进来，点击解析，确认识别件数与装备名无误后再点导入'
+        }
       />
       <Input.TextArea
         value={待解析数据}
         onChange={(e) => 更新待解析数据(e?.target?.value)}
+        placeholder='在此粘贴配装代码（形如 {"_1":{...},"_12":{...},"五彩石":"..."}）'
         className={styles.textArea}
         style={{ height: 200 }}
         maxLength={5000}

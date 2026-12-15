@@ -11,7 +11,7 @@ import 团队覆盖高亮 from './团队覆盖高亮'
 import { 每秒郭氏帧 } from '@/数据/常量'
 import BuffItem from './BuffItem'
 import styles from './index.module.less'
-import CycleSimulatorContext from '../../../../context'
+import CycleSimulatorContext, { 状态栏快照联动Context } from '../../../../context'
 import { use联动悬停 } from '../战斗曲线弹窗/use联动悬停'
 
 interface CycleSkillItemProps {
@@ -84,6 +84,19 @@ function CycleSkillItem(props: CycleSkillItemProps) {
 
   const { 截图模式 } = useContext(CycleSimulatorContext)
   const { 进入联动, 清除联动 } = use联动悬停(技能释放时间)
+  const 发布状态栏快照 = useContext(状态栏快照联动Context)
+
+  // 该心法的技能释放记录带有「释放那一刻」的 buff 快照时，hover 卡片让状态栏回放当时状态
+  const 状态栏快照 = useMemo(() => {
+    const 记录: any = 技能
+    if (!记录 || 记录.快照时间 === undefined) return null
+    return {
+      自身buff列表: 记录.自身buff快照 || {},
+      目标buff列表: 记录.目标buff快照 || {},
+      DOT列表: 记录.DOT快照 || {},
+      当前时间点: 记录.快照时间,
+    }
+  }, [技能])
 
   const 是否设置了buff标记 = useRef(false)
 
@@ -250,10 +263,12 @@ function CycleSkillItem(props: CycleSkillItemProps) {
           onMouseEnter={() => {
             判断有无重要buff标记()
             进入联动()
+            if (状态栏快照) 发布状态栏快照(状态栏快照)
           }}
           onMouseLeave={() => {
             卸除重要buff标记()
             清除联动()
+            if (状态栏快照) 发布状态栏快照(null)
           }}
         >
           <Tooltip
@@ -300,6 +315,9 @@ function CycleSkillItem(props: CycleSkillItemProps) {
           >
             <img className={styles.skillImage} src={图标} />
           </Tooltip>
+          {技能释放结果?.右上角标记 ? (
+            <span className={styles.rightTopMark}>{技能释放结果.右上角标记}</span>
+          ) : null}
           <CloseCircleFilled
             className={styles.close}
             onClick={() => 删除循环技能(技能?.index || 0)}

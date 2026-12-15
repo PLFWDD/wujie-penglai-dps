@@ -10,10 +10,15 @@
   margin-right: 0px;
 }
 
+/* 手机竖屏也保留「循环模拟」入口：
+   模拟器弹窗本身已有窄屏适配（下方 media query：限高 + 内部滚动），
+   之前在这里 display:none 会让手机端完全没有入口。 */
 @media (max-width: 760px) and (orientation: portrait),
   (any-pointer: coarse) and (orientation: portrait) {
   .cycle-cycle-btn {
-    display: none;
+    display: flex;
+    font-size: 13px;
+    padding-inline: 8px;
   }
 }
 
@@ -23,7 +28,7 @@
     padding-bottom: 0;
   }
 
-  .cycle-simulator-modal > .ant-modal-content {
+  .cycle-simulator-modal .ant-modal-content {
     display: flex;
     flex-direction: column;
     max-height: calc(100vh - 24px);
@@ -32,14 +37,14 @@
     overflow: hidden;
   }
 
-  .cycle-simulator-modal > .ant-modal-content > .ant-modal-header {
+  .cycle-simulator-modal .ant-modal-content .ant-modal-header {
     flex: none;
     margin: 0;
     padding-bottom: 12px;
     border-bottom: 1px solid #f0f0f0;
   }
 
-  .cycle-simulator-modal > .ant-modal-content > .ant-modal-body {
+  .cycle-simulator-modal .ant-modal-content .ant-modal-body {
     min-height: 0;
     max-height: none;
     overflow-y: auto;

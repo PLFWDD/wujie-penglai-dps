@@ -12,6 +12,7 @@ import {
   生成默认方案,
 } from '@/功能模块/基础设置/公用设置/循环模拟/心法循环模拟/通用/通用组件/副本事件编辑器/utils'
 import { 默认团队增益轴, 默认网页设置, 合并网页设置 } from './默认数据'
+import { 清洗循环数据 } from '@/工具函数/循环数据清洗'
 
 const 副本事件定义列表 = 事件定义原始 as 副本事件定义类型[]
 
@@ -197,12 +198,45 @@ export const 加载缓存装备选择范围 = (): 装备选择范围类型 => {
 // 获取自定义循环
 export const 加载缓存自定义循环数据 = () => {
   const { 缓存映射 = {} as any } = 获取当前数据()
-  const 循环枚举 = JSON.parse(localStorage.getItem(缓存映射.自定义循环) || '{}') || {}
-  if (Object.keys(循环枚举)?.length) {
-    return Object.keys(循环枚举).map((key) => {
-      return 循环枚举[key]
-    })
-  } else {
+  const 缓存键 = 缓存映射.自定义循环 as string
+  if (!缓存键) return []
+
+  // 一次性清理：早期用「保存循环」存下来的自定义循环（手动循环 / 风澹怒 / CW风澹怒循环 等）
+  // 会一直堆在循环下拉里，而且其中一部分是澹然增伤作用域修正前生成的旧数据。
+  // 这里清空一次，之后保存的新循环不再受影响。
+  const 标记键 = `${缓存键}_清理版本`
+  const 清理版本 = '2026-12-06-c'
+  if (localStorage.getItem(标记键) !== 清理版本) {
+    try {
+      localStorage.removeItem(缓存键)
+      localStorage.setItem(标记键, 清理版本)
+    } catch (错误) {
+      // 忽略：隐私模式下可能写入失败
+    }
     return []
   }
+
+  const 原始 = localStorage.getItem(缓存键) || '{}'
+  const 循环枚举 = JSON.parse(原始) || {}
+  const keys = Object.keys(循环枚举)
+  if (!keys.length) {
+    return []
+  }
+  // 兜底：即使还残留旧循环，也按项目2引擎口径清洗越界的澹然增伤 / 水龙卷增伤
+  let 有变更 = false
+  const 清洗后枚举: Record<string, any> = {}
+  const 列表 = keys.map((key) => {
+    const { 循环, 变更 } = 清洗循环数据(循环枚举[key])
+    if (变更) 有变更 = true
+    清洗后枚举[key] = 循环
+    return 循环
+  })
+  if (有变更) {
+    try {
+      localStorage.setItem(缓存键, JSON.stringify(清洗后枚举))
+    } catch (错误) {
+      // 写入失败不影响本次计算，下次读取会再次清洗
+    }
+  }
+  return 列表
 }

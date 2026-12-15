@@ -72,6 +72,21 @@ export default CycleSimulatorContext
 export const 战斗曲线联动值Context = React.createContext<number | null>(null)
 export const 战斗曲线联动设置Context = React.createContext<(e: number | null) => void>(() => {})
 
+/**
+ * 状态栏 hover 回放：hover 循环技能卡片时，把该技能「释放那一刻」的 buff 快照
+ * 发布给状态栏，让状态栏显示当时的自身/目标 buff 与 DOT；离开时发布 null 回落到整场快照。
+ * 只有实现了快照的记录（如凌海诀_悟）会发布，其他心法保持默认无操作。
+ */
+export interface 状态栏快照数据 {
+  自身buff列表: any
+  目标buff列表: any
+  DOT列表: any
+  当前时间点: number
+}
+export const 状态栏快照联动Context = React.createContext<(e: 状态栏快照数据 | null) => void>(
+  () => {},
+)
+
 // 当前处于展示状态的战斗曲线实例数量：只有存在展示中的曲线时，才响应技能 hover 联动
 export const 战斗曲线展示数量Context = React.createContext<number>(0)
 export const 更新战斗曲线展示数量Context = React.createContext<(delta: number) => void>(() => {})
