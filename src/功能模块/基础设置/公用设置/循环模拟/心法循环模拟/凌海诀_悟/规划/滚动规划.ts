@@ -146,6 +146,12 @@ const 决策一步 = (seq, cfg, nextFn, flowKey, 目标振翅序号) => {
   return 最优.c
 }
 
+/** 单步决策（供离线生成器等复用）：给定序列与评分终点（第 N 次振翅），返回下一步技能 id */
+export const 规划一步 = (seq, cfg, flowKey, 目标振翅序号) => {
+  const { next } = 流派配置[flowKey] || 流派配置.yuyu
+  return 决策一步(seq, cfg, next, flowKey, 目标振翅序号)
+}
+
 /**
  * 规划一段：提交到「第 e 次振翅这一波打完」，并继续填充到「再下一发振翅 CD 转好」
  * —— 生成段的末尾正好停在下一发风车就绪前一个 GCD，下一段 / 循环回到开头都能直接接振翅。
