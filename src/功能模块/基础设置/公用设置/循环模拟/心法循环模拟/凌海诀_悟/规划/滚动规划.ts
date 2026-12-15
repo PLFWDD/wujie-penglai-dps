@@ -147,7 +147,8 @@ const 决策一步 = (seq, cfg, nextFn, flowKey, 目标振翅序号) => {
 }
 
 /**
- * 规划一段：提交到「第 e 次振翅这一波打完」（振翅 + C 领域 8s 全部结算）
+ * 规划一段：提交到「第 e 次振翅这一波打完」，并继续填充到「再下一发振翅 CD 转好」
+ * —— 生成段的末尾正好停在下一发风车就绪前一个 GCD，下一段 / 循环回到开头都能直接接振翅。
  * @returns 追加后的完整 id 序列
  */
 export const 规划一段 = (ids, cfg, flowKey, h = 2, e = 1) => {
@@ -162,9 +163,11 @@ export const 规划一段 = (ids, cfg, flowKey, h = 2, e = 1) => {
     const R = runEngine(seq, cfg)
     const zs = 振翅列表(R)
     if (zs.length >= 提交振翅序号) {
-      const 波 = zs[提交振翅序号 - 1]
-      const 末 = R.rows[R.rows.length - 1]
-      if (末.castT >= 波.castT + 8.0 - 1e-9) break
+      // 提交波的振翅打完（C 领域 8s 已结算）后不要立刻截断：
+      // 继续用同样的评分口径往后排，直到「下一发振翅 CD 转好」为止，
+      // 使生成段的终点 = 新的风车 CD 转好（末次施放 GCD 结束时振翅已就绪，可无缝续振翅）。
+      const 下一振翅就绪 = R.finalState.cdReady.zhenchi
+      if (R.finalState.T >= 下一振翅就绪 - 1e-9) break
     }
     const c = 决策一步(seq, cfg, next, flowKey, 目标振翅序号)
     seq.push(c)

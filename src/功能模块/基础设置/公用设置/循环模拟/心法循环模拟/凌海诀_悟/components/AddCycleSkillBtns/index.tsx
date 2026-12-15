@@ -183,7 +183,7 @@ function AddCycleSkillBtns(props: AddCycleSkillBtnsProps) {
             生成循环（前瞻两波）
           </Button>
           <span className={'cycle-plan-tip'}>
-            {规划提示 || '按当前循环往后推：用下两波风规划、只填到下一波风打完'}
+            {规划提示 || '按当前循环往后推：用下两波风规划、只填到下一次风车 CD 转好'}
           </span>
         </div>
       </div>

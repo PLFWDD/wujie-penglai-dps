@@ -533,8 +533,10 @@ const GEN_PREFIX = [
   'danran',
   'mings',
   'zhubo',
-  'mings',
+  // 击水在前、溟海在后：击水先把「击水增伤」叠上去（并削减溟海/逐波/澹然 CD），
+  // 后面连续三发溟海都能吃到增伤，比原来的「溟海 → 击水」高 ~6k
   'jishui',
+  'mings',
   'mings',
   'mings',
   'jishui',
