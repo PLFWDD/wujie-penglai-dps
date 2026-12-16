@@ -20,18 +20,29 @@ describe('滚动规划（生成循环）', () => {
     ])
   })
 
-  it('生成段以「下一发振翅 CD 转好」收尾，续接振翅无需空等', () => {
+  it('生成段以「第 e 发振翅施放」收尾，序列末尾就是风车本身', () => {
     const flowKey = 'yuyu'
-    const r = 规划一段(取起手前缀(flowKey), cfg, flowKey, 2, 1)
+    const 起手振翅数 = runEngine(fillGaps([...取起手前缀(flowKey)], cfg), cfg).rows.filter(
+      (r) => r.id === 'zhenchi',
+    ).length
+    const h = 3
+    const e = 3
+    const r = 规划一段(取起手前缀(flowKey), cfg, flowKey, h, e)
     const R = runEngine(r.ids, cfg)
-    const last = R.rows[R.rows.length - 1]
-    const ready = R.finalState.cdReady.zhenchi
-    // 末次施放的 GCD 结束时，下一发振翅已经转好
-    expect(last.castT + cfg.gcd).toBeGreaterThanOrEqual(ready - 1e-9)
-    // 直接续一发振翅：恰好落在末次施放 + 1 GCD，没有额外等待
-    const ext = fillGaps([...r.ids, 'zhenchi'], cfg)
-    const R2 = runEngine(ext, cfg)
-    const zs = R2.rows.filter((row) => row.id === 'zhenchi')
-    expect(zs[zs.length - 1].castT).toBeCloseTo(last.castT + cfg.gcd, 6)
+    const zs = R.rows.filter((row) => row.id === 'zhenchi')
+    // 末尾正好新增 e 发风车
+    expect(zs.length).toBe(起手振翅数 + e)
+    // 序列最后一个技能就是振翅图南（风车转好并打出），不补击水凑 CD
+    expect(r.ids[r.ids.length - 1]).toBe('zhenchi')
+    expect(r.振翅数).toBe(e)
+  })
+
+  it('清空后从起手生成：前瞻三波、打到第三发风车', () => {
+    const flowKey = 'yuyu'
+    const r = 规划一段([], cfg, flowKey, 3, 3)
+    const R = runEngine(r.ids, cfg)
+    const zs = R.rows.filter((row) => row.id === 'zhenchi')
+    expect(zs.length).toBe(3)
+    expect(r.ids[r.ids.length - 1]).toBe('zhenchi')
   })
 })

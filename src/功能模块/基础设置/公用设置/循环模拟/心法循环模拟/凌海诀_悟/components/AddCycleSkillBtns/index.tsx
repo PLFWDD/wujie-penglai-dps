@@ -66,7 +66,8 @@ function AddCycleSkillBtns(props: AddCycleSkillBtnsProps) {
   }
 
   /**
-   * 生成循环：以模拟器里已有的循环为起点，用「下两波风规划、只提交到下一波风打完」往后推一段。
+   * 生成循环：以模拟器里已有的循环为起点，前瞻三波风规划，
+   * 序列一直打到第三发振翅图南（第三个风车转好并打出）结束。
    * 推演用 规划/滚动规划.ts（与离线生成器同源），推完把新增技能填进编排区。
    */
   const 生成循环 = () => {
@@ -87,7 +88,7 @@ function AddCycleSkillBtns(props: AddCycleSkillBtnsProps) {
         const 从起手开始 = 原ids.length === 0 || 是未改动默认
         const ids = 从起手开始 ? 取起手前缀(flowKey) : 原ids
         const cfg = 构建配置(计算公共CD(), !!大橙武模拟)
-        const r = 规划一段(ids, cfg, flowKey, 2, 1)
+        const r = 规划一段(ids, cfg, flowKey, 3, 3)
         const 新增ids = 从起手开始 ? r.ids : r.ids.slice(原ids.length)
         const 技能数据 = 新增ids
           .map((id) => 模拟信息?.技能基础数据?.find((a) => a.技能名称 === 技能名表[id]))
@@ -203,10 +204,10 @@ function AddCycleSkillBtns(props: AddCycleSkillBtnsProps) {
             onClick={生成循环}
             className={'cycle-plan-btn'}
           >
-            生成循环（前瞻两波）
+            生成循环（三波风车）
           </Button>
           <span className={'cycle-plan-tip'}>
-            {规划提示 || '按当前循环往后推：用下两波风规划、只填到下一次风车 CD 转好'}
+            {规划提示 || '前瞻三波风规划，序列一直打到第三个风车（振翅图南）转好并打出'}
           </span>
         </div>
       </div>

@@ -153,11 +153,12 @@ export const 规划一步 = (seq, cfg, flowKey, 目标振翅序号) => {
 }
 
 /**
- * 规划一段：提交到「第 e 次振翅这一波打完」，并继续填充到「再下一发振翅 CD 转好」
- * —— 生成段的末尾正好停在下一发风车就绪前一个 GCD，下一段 / 循环回到开头都能直接接振翅。
+ * 规划一段：前瞻 h 波风车评分，提交到第 e 发振翅「施放」为止。
+ * 序列末尾就是这发风车（振翅图南）本身 —— 不再在末尾补击水去凑「下一发振翅 CD 转好」。
+ * 续接下一段时，从这发风车之后重新开始规划即可。
  * @returns 追加后的完整 id 序列
  */
-export const 规划一段 = (ids, cfg, flowKey, h = 2, e = 1) => {
+export const 规划一段 = (ids, cfg, flowKey, h = 3, e = 3) => {
   应用澹然偏移()
   const { next } = 流派配置[flowKey] || 流派配置.yuyu
   let seq = fillGaps([...ids], cfg)
@@ -165,16 +166,11 @@ export const 规划一段 = (ids, cfg, flowKey, h = 2, e = 1) => {
   const 目标振翅序号 = 起始振翅数 + h
   const 提交振翅序号 = 起始振翅数 + e
   let guard = 0
-  while (guard++ < 100) {
+  while (guard++ < 160) {
     const R = runEngine(seq, cfg)
     const zs = 振翅列表(R)
-    if (zs.length >= 提交振翅序号) {
-      // 提交波的振翅打完（C 领域 8s 已结算）后不要立刻截断：
-      // 继续用同样的评分口径往后排，直到「下一发振翅 CD 转好」为止，
-      // 使生成段的终点 = 新的风车 CD 转好（末次施放 GCD 结束时振翅已就绪，可无缝续振翅）。
-      const 下一振翅就绪 = R.finalState.cdReady.zhenchi
-      if (R.finalState.T >= 下一振翅就绪 - 1e-9) break
-    }
+    // 到位即止：最后一发就是振翅图南本身（风车转好并打出），不补任何技能。
+    if (zs.length >= 提交振翅序号) break
     const c = 决策一步(seq, cfg, next, flowKey, 目标振翅序号)
     seq.push(c)
     seq = fillGaps(seq, cfg)
