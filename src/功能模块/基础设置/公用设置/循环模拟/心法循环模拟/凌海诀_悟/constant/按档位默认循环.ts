@@ -33,6 +33,16 @@ export const 取默认循环名称 = (
   return Array.isArray(序列) ? (序列 as string[]) : undefined
 }
 
+/** 当前选中的默认循环是否为橙武循环（自定义循环返回 undefined） */
+export const 当前循环橙武类型 = (循环名称?: string): boolean | undefined => {
+  if (!循环名称) return undefined
+  const 循环 = (计算循环 as any[])?.find(
+    (item) => item?.名称 === 循环名称 || item?.标题 === 循环名称,
+  )
+  if (!循环) return undefined
+  return (循环?.武器类型 || 循环?.标记) === '橙武'
+}
+
 /** 当前循环序列是否仍是某一条内置默认循环（用于判断要不要随加速/延迟自动切换） */
 export const 是否默认循环序列 = (技能名称列表: string[]) => {
   if (!技能名称列表?.length) return false

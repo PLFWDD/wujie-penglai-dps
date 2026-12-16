@@ -23,7 +23,7 @@ import DelaySettingModal from '../通用/通用组件/技能延迟弹窗'
 import 宏入口 from '../通用/宏解释/界面/入口'
 import 模拟器头部组件 from '../通用/通用组件/模拟器头部组件'
 import 奇穴设置组件 from '../通用/通用组件/奇穴设置组件'
-import { 生成实际技能序列 } from '../通用/通用函数'
+import { 生成实际技能序列, 获取实际技能数据 } from '../通用/通用函数'
 
 import 模拟循环 from './simulator/index'
 
@@ -31,7 +31,7 @@ import 心法特殊配置 from './components/心法特殊配置'
 import StatusBar from './components/StatusBar'
 import AddCycleSkillBtns from './components/AddCycleSkillBtns'
 import 快速导入默认循环 from './constant/快速导入默认循环'
-import { 取默认循环名称, 是否默认循环序列 } from './constant/按档位默认循环'
+import { 取默认循环名称, 是否默认循环序列, 当前循环橙武类型 } from './constant/按档位默认循环'
 import AddCycleSkillModal from './components/AddCycleSkillModal'
 import { 技能伤害详情类型 } from '../../typs'
 import './index.css'
@@ -61,7 +61,7 @@ function CycleSimulator() {
     更新模拟器弹窗展示,
     cycle,
     setCycle,
-    大橙武模拟,
+    大橙武模拟: 装备大橙武模拟,
     加速值,
     更新加速值,
     网络延迟,
@@ -116,15 +116,34 @@ function CycleSimulator() {
   const 团队增益轴 = useAppSelector((state) => state?.data?.团队增益轴)
   const 副本事件实例列表 = 当前副本事件实例列表
 
+  // 大橙武口径跟随「主页面当前选中的计算循环」：主页面选了紫武循环时，
+  // 对应的循环详情是按紫武（无大橙武）采样的，模拟器也要用紫武口径才能和前端 DPS 一致；
+  // 自定义循环 / 无选中时回退到装备判定。
+  const 当前计算循环名称 = useAppSelector((state) => state?.data?.当前计算循环名称)
+  const 循环橙武标记 = 当前循环橙武类型(当前计算循环名称)
+  const 大橙武模拟 = 循环橙武标记 ?? 装备大橙武模拟
+  const 自定义循环列表 = useAppSelector((state) => state?.data?.自定义循环列表)
+  const 当前自定义循环序列 = React.useMemo(() => {
+    const 当前循环 = (自定义循环列表 || []).find((item) => item?.名称 === 当前计算循环名称)
+    return 当前循环?.技能序列?.length ? 当前循环.技能序列 : undefined
+  }, [自定义循环列表, 当前计算循环名称])
+  const 取打开时的目标序列 = () =>
+    当前自定义循环序列 || 取默认循环名称(大橙武模拟, 加速值, 网络延迟)
+
   // 按 武器 / 加速 / 延迟 自动载入匹配的默认循环：
-  // - 打开模拟器时若循环为空，载入当前档位默认循环；
+  // - 打开模拟器时若循环为空，载入主页面当前循环对应的序列（自定义循环用自身序列，默认循环按档位取）；
   // - 当前循环仍是内置默认循环（未被手动改动）时，切换加速值/延迟会自动换成对应档位的默认循环。
   const 默认循环已初始化 = React.useRef(false)
   const 当前循环名称序列 = React.useRef<string[]>([])
   当前循环名称序列.current = 生成实际技能序列(cycle || [])
   const 转默认技能数据 = (名称列表: string[]) =>
     名称列表
-      .map((名称) => 循环模拟技能基础数据?.find((a) => a?.技能名称 === 名称))
+      .map((项目) => {
+        const { 实际技能名称, 额外信息 } = 获取实际技能数据(项目)
+        const 技能信息 = 循环模拟技能基础数据?.find((a) => a?.技能名称 === 实际技能名称)
+        if (!技能信息) return undefined
+        return 额外信息 ? { ...技能信息, 额外信息 } : 技能信息
+      })
       .filter(Boolean) as 循环基础技能数据类型[]
 
   useEffect(() => {
@@ -135,7 +154,7 @@ function CycleSimulator() {
     if (默认循环已初始化.current) return
     默认循环已初始化.current = true
     if (当前循环名称序列.current.length) return
-    const 目标名称 = 取默认循环名称(大橙武模拟, 加速值, 网络延迟)
+    const 目标名称 = 取打开时的目标序列()
     if (!目标名称?.length) return
     const 技能数据 = 转默认技能数据(目标名称)
     if (技能数据.length) setCycle(技能数据)
