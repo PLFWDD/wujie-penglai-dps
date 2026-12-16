@@ -31,7 +31,12 @@ import 心法特殊配置 from './components/心法特殊配置'
 import StatusBar from './components/StatusBar'
 import AddCycleSkillBtns from './components/AddCycleSkillBtns'
 import 快速导入默认循环 from './constant/快速导入默认循环'
-import { 取默认循环名称, 是否默认循环序列, 当前循环橙武类型 } from './constant/按档位默认循环'
+import {
+  取默认循环名称,
+  是否默认循环序列,
+  当前循环橙武类型,
+  默认循环键,
+} from './constant/按档位默认循环'
 import AddCycleSkillModal from './components/AddCycleSkillModal'
 import { 技能伤害详情类型 } from '../../typs'
 import './index.css'
@@ -409,6 +414,12 @@ function CycleSimulator() {
     setCycle(newCycle)
   }
 
+  // 替换整个循环（生成循环在默认循环上改为「从起手重新生成」时使用）
+  const 替换循环 = (item: 循环基础技能数据类型[]) => {
+    if (检查互斥冲突(item, [])) return
+    setCycle([...item])
+  }
+
   const 修改技能延迟 = (延迟, 索引) => {
     const newCycle: 循环基础技能数据类型[] = cycle?.map((item, index) => {
       let newItem: 循环基础技能数据类型 = { ...item }
@@ -474,11 +485,20 @@ function CycleSimulator() {
             启用团队增益快照={启用团队增益快照}
             更新启用团队增益快照={更新启用团队增益快照}
             快速导入默认循环={快速导入默认循环}
-            筛选循环={(列表, 橙武) =>
-              橙武
-                ? 列表
-                : 列表.filter((item) => item?.武器类型 !== '橙武' && item?.标记 !== '橙武')
-            }
+            筛选循环={(列表, 橙武) => {
+              const 当前档位键 = 默认循环键(加速值, 网络延迟)
+              return 列表.filter((item) => {
+                const 武器标记 = item?.武器类型 || item?.标记
+                if (!橙武 && 武器标记 === '橙武') return false
+                if (item?.来源循环名称) {
+                  // 批量默认循环（按档位展开的 25 条）：导入菜单只保留
+                  // 「当前武器 + 当前加速段 + 当前延迟档」对应的那一条，
+                  // 避免随手选到别的档位后和主页面 DPS 对不上。
+                  return (武器标记 === '橙武') === !!橙武 && item?.名称 === 当前档位键
+                }
+                return true
+              })
+            }}
             战斗曲线数据={战斗曲线.曲线数据}
             on生成战斗曲线={战斗曲线.计算曲线数据}
           />
@@ -550,6 +570,7 @@ function CycleSimulator() {
           <AddCycleSkillBtns
             新增循环技能={新增循环技能}
             批量新增循环={批量新增循环}
+            替换循环={替换循环}
             处理循环结果对象={处理循环结果对象}
             模拟信息={模拟信息}
             大橙武模拟={大橙武模拟}

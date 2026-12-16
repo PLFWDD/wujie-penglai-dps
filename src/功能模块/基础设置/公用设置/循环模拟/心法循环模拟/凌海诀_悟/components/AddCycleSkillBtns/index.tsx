@@ -14,10 +14,12 @@ import {
   构建配置,
   技能名表,
 } from '../../规划/滚动规划'
+import { 是否默认循环序列 } from '../../constant/按档位默认循环'
 
 interface AddCycleSkillBtnsProps {
   新增循环技能: (data: 循环基础技能数据类型, extra?: 额外信息类型) => void
   批量新增循环: (data: 循环基础技能数据类型[]) => void
+  替换循环?: (data: 循环基础技能数据类型[]) => void
   处理循环结果对象: { 完整循环: 循环基础技能数据类型[] }
   模拟信息: 模拟信息类型
   大橙武模拟: boolean
@@ -36,8 +38,16 @@ const 技能分组列表: { 名称: string; 类型: string }[] = [
 ]
 
 function AddCycleSkillBtns(props: AddCycleSkillBtnsProps) {
-  const { 新增循环技能, 批量新增循环, 奇穴信息, 处理循环结果对象, 模拟信息, 大橙武模拟, 插入技能 } =
-    props
+  const {
+    新增循环技能,
+    批量新增循环,
+    替换循环,
+    奇穴信息,
+    处理循环结果对象,
+    模拟信息,
+    大橙武模拟,
+    插入技能,
+  } = props
 
   const { 加速值 = 0, 网络延迟 = 0 } = React.useContext(CycleSimulatorContext) || {}
   const [规划中, 设置规划中] = React.useState(false)
@@ -49,9 +59,10 @@ function AddCycleSkillBtns(props: AddCycleSkillBtnsProps) {
   // 2) 模拟器里的「网络延迟」是档位序号（0~4），直接当帧数加在每次施放后（1 档 = 1 帧 = 0.0625s），
   //    不是 30ms。之前按 0.03s 算，规划每步比实际快 0.5 帧，200 次施放就攒出 6 秒多空等。
   const 计算公共CD = () => {
-    // 回滚到上一版口径：只取加速后 GCD 帧（不做延迟补偿）。
-    // 保留这段与线上一致，避免「回滚一张循环却顺带改了生成器行为」。
-    return 获取实际帧数(16, 加速值) / 16
+    // 与模拟器/jx3dps 口径一致：每次施放的间隔 = 加速后 GCD 帧 + 延迟档位帧（1 档 = 1 帧）。
+    // 延迟为 0 时与旧的「纯加速帧」完全一致；
+    // 延迟 > 0 时必须把延迟帧算进去，否则规划按更快的 GCD 排、模拟器按真实 GCD 打，追加段会整体错位。
+    return (获取实际帧数(16, 加速值) + 网络延迟) / 16
   }
 
   /**
@@ -69,7 +80,11 @@ function AddCycleSkillBtns(props: AddCycleSkillBtnsProps) {
         const 现有名称 = 现有.map((item) => item?.技能名称).filter(Boolean)
         const flowKey = 判断流派(现有名称)
         const 原ids = 循环转ids(现有名称)
-        const 从起手开始 = 原ids.length === 0
+        // 当前循环还是「内置默认循环」（未手动改过）时：它本身已经是打满 180s 的完整循环，
+        // 再往后追加会踩到「引擎回放状态 vs 模拟器真实状态」的错位（衔接处会空等 7s、DPS 掉到 49k）。
+        // 因此按「从起手重新生成」处理：清掉默认循环，从起手前缀生成一段新的（与清空后点生成一致）。
+        const 是未改动默认 = 原ids.length > 0 && 是否默认循环序列(现有名称)
+        const 从起手开始 = 原ids.length === 0 || 是未改动默认
         const ids = 从起手开始 ? 取起手前缀(flowKey) : 原ids
         const cfg = 构建配置(计算公共CD(), !!大橙武模拟)
         const r = 规划一段(ids, cfg, flowKey, 2, 1)
@@ -87,8 +102,16 @@ function AddCycleSkillBtns(props: AddCycleSkillBtnsProps) {
           // 自动换行：一次生成 = 一波风，单独占一行，和内置循环的排版一致
           const 换行数据 = 模拟信息?.技能基础数据?.find((a) => a.技能名称 === '换行')
           if (换行数据) 技能数据.push({ ...换行数据 })
-          批量新增循环(技能数据)
-          设置规划提示(`已补 ${段技能数} 个技能到 ${r.止.toFixed(1)}s（振翅 +${r.振翅数}）`)
+          if (从起手开始 && 替换循环) {
+            替换循环(技能数据)
+          } else {
+            批量新增循环(技能数据)
+          }
+          设置规划提示(
+            从起手开始 && 是未改动默认
+              ? `默认循环已是完整 180s 版，已改为从起手重新生成 ${段技能数} 个技能到 ${r.止.toFixed(1)}s`
+              : `已补 ${段技能数} 个技能到 ${r.止.toFixed(1)}s（振翅 +${r.振翅数}）`,
+          )
         } else {
           设置规划提示('这一轮已经打过完整的振翅波，先接着打或清空再试')
         }
