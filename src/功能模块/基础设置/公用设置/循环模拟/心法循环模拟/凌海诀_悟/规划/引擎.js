@@ -43,7 +43,7 @@ const SKILLS = [
     icon: 'https://icon.jx3box.com/icon/102106.png',
     name: '驭羽骋风·悟',
     cd: 25,
-    note: '25sCD·获buff:怒翼（持续期间每次伤害附加1次8%怒翼伤害，怒翼不触发怒翼）；澹然CD-4s',
+    note: '25sCD·获buff:怒翼（持续期间每次伤害附加1次4%怒翼伤害，怒翼不触发怒翼）；澹然CD-4s',
     color: '#c9aaff',
   },
   {
@@ -116,7 +116,7 @@ function runEngine(loopArr, cfg, truncT = null) {
     wsBase = cfg.wsBase,
     wDmg = cfg.wDmg
   const nuyiDur = 8 // buff:怒翼 持续时间固定 8s
-  const nonxia = cfg.nonxia === undefined ? 0.84 : cfg.nonxia // 【非侠】乘区（可输入，默认94%）
+  const nonxia = cfg.nonxia === undefined ? 1.03 : cfg.nonxia // 【非侠】乘区（可输入，默认103%）
 
   /* ---- 状态 ---- */
   let T = 0,
@@ -264,7 +264,7 @@ function runEngine(loopArr, cfg, truncT = null) {
         (tigao ? ` <span class="bf">伤害提高+${Math.round(tigao * 100)}%</span>` : ''),
     )
     eqTriggers(eCrit)
-    if (has('nuyi') && type !== 'nuyi') dealDamage('nuyi', 0.08)
+    if (has('nuyi') && type !== 'nuyi') dealDamage('nuyi', 0.04)
     // buff:101（仅击水三千的伤害结算推进：主伤害与击水触发的怒翼附加均计）
     if (jishuiCast) {
       if (!buffs['101']) {

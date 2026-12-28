@@ -206,7 +206,7 @@ export const 构建配置 = (gcd, 橙武) => ({
   poEff: 0.2,
   wsBase: 0.75,
   wDmg: 155,
-  nonxia: 0.9,
+  nonxia: 1.03,
   eq: {
     eq1: true,
     eq2: true,
